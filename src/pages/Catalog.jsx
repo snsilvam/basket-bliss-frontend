@@ -1,0 +1,207 @@
+import { useCallback, useEffect, useState } from 'react'
+import { api } from '../api'
+import { useAction } from '../lib'
+import AnchetaCard from '../components/AnchetaCard'
+
+// Flujo 2: registrar anchetas. Una ancheta se arma con productos que tienen stock físico,
+// así que aquí también se registran los productos.
+export default function Catalog({ merchantId }) {
+  const [products, setProducts] = useState([])
+  const [anchetas, setAnchetas] = useState([])
+  const [loadError, setLoadError] = useState('')
+
+  const load = useCallback(async () => {
+    try {
+      const [p, a] = await Promise.all([api.listProducts(merchantId), api.listAnchetas(merchantId)])
+      setProducts(p)
+      setAnchetas(a)
+      setLoadError('')
+    } catch (e) {
+      setLoadError(e.message)
+    }
+  }, [merchantId])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  return (
+    <>
+      {loadError && <p className="error">{loadError}</p>}
+      <div className="grid two">
+        <ProductSection merchantId={merchantId} products={products} onChange={load} />
+        <AnchetaForm merchantId={merchantId} products={products} onChange={load} />
+      </div>
+      <section className="card">
+        <h2>Anchetas registradas</h2>
+        {anchetas.length === 0 ? (
+          <p className="muted">Todavía no hay anchetas.</p>
+        ) : (
+          <div className="ancheta-grid">
+            {anchetas.map((a) => (
+              <AnchetaCard key={a.id} ancheta={a} />
+            ))}
+          </div>
+        )}
+      </section>
+    </>
+  )
+}
+
+function ProductSection({ merchantId, products, onChange }) {
+  const [form, setForm] = useState({ name: '', stock: '' })
+  const { busy, error, run } = useAction()
+
+  async function submit(e) {
+    e.preventDefault()
+    const created = await run(() => api.createProduct(merchantId, { name: form.name, stock: Number(form.stock) }))
+    if (created) {
+      setForm({ name: '', stock: '' })
+      onChange()
+    }
+  }
+
+  return (
+    <section className="card">
+      <h2>Productos</h2>
+      <p className="muted">Cada producto tiene stock físico. Al vender una ancheta se descuenta.</p>
+      <form className="form inline" onSubmit={submit}>
+        <label className="grow">
+          Nombre
+          <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+        </label>
+        <label className="narrow">
+          Stock
+          <input
+            type="number"
+            min="0"
+            value={form.stock}
+            onChange={(e) => setForm({ ...form, stock: e.target.value })}
+            required
+          />
+        </label>
+        <button disabled={busy}>{busy ? '…' : 'Agregar'}</button>
+      </form>
+      {error && <p className="error">{error}</p>}
+      {products.length > 0 && (
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th className="num">Stock</th>
+            </tr>
+          </thead>
+          <tbody>
+            {products.map((p) => (
+              <tr key={p.id}>
+                <td>{p.name}</td>
+                <td className="num">{p.stock}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  )
+}
+
+const EMPTY_ANCHETA = { name: '', description: '', price: '', items: [{ productId: '', quantity: 1 }] }
+
+function AnchetaForm({ merchantId, products, onChange }) {
+  const [form, setForm] = useState(EMPTY_ANCHETA)
+  const { busy, error, run } = useAction()
+
+  function setItem(index, patch) {
+    setForm({ ...form, items: form.items.map((it, i) => (i === index ? { ...it, ...patch } : it)) })
+  }
+
+  async function submit(e) {
+    e.preventDefault()
+    const body = {
+      name: form.name,
+      description: form.description,
+      price: Number(form.price),
+      items: form.items
+        .filter((it) => it.productId)
+        .map((it) => ({ productId: it.productId, quantity: Number(it.quantity) })),
+    }
+    const created = await run(() => api.createAncheta(merchantId, body))
+    if (created) {
+      setForm(EMPTY_ANCHETA)
+      onChange()
+    }
+  }
+
+  return (
+    <section className="card">
+      <h2>Nueva ancheta</h2>
+      {products.length === 0 ? (
+        <p className="muted">Primero registra productos para poder armar una ancheta.</p>
+      ) : (
+        <form className="form" onSubmit={submit}>
+          <label>
+            Nombre
+            <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+          </label>
+          <label>
+            Descripción
+            <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          </label>
+          <label>
+            Precio (COP)
+            <input
+              type="number"
+              min="1"
+              value={form.price}
+              onChange={(e) => setForm({ ...form, price: e.target.value })}
+              required
+            />
+          </label>
+
+          <fieldset>
+            <legend>Productos de la ancheta</legend>
+            {form.items.map((it, i) => (
+              <div className="item-row" key={i}>
+                <select value={it.productId} onChange={(e) => setItem(i, { productId: e.target.value })} required>
+                  <option value="">— Producto —</option>
+                  {products.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} (stock {p.stock})
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  min="1"
+                  aria-label="Cantidad"
+                  value={it.quantity}
+                  onChange={(e) => setItem(i, { quantity: e.target.value })}
+                  required
+                />
+                <button
+                  type="button"
+                  className="ghost"
+                  aria-label="Quitar producto"
+                  disabled={form.items.length === 1}
+                  onClick={() => setForm({ ...form, items: form.items.filter((_, j) => j !== i) })}
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => setForm({ ...form, items: [...form.items, { productId: '', quantity: 1 }] })}
+            >
+              + Agregar producto
+            </button>
+          </fieldset>
+
+          {error && <p className="error">{error}</p>}
+          <button disabled={busy}>{busy ? 'Guardando…' : 'Registrar ancheta'}</button>
+        </form>
+      )}
+    </section>
+  )
+}
