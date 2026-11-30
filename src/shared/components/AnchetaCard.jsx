@@ -1,4 +1,4 @@
-import { formatCOP } from '../lib'
+import { formatCOP } from '../lib/format'
 
 export default function AnchetaCard({ ancheta, children }) {
   const soldOut = ancheta.available === 0
