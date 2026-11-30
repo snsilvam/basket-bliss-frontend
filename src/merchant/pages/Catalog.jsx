@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api } from '../api'
-import { useAction } from '../lib'
-import AnchetaCard from '../components/AnchetaCard'
+import { merchantApi } from '../api'
+import { useAction } from '../../shared/hooks/useAction'
+import AnchetaCard from '../../shared/components/AnchetaCard'
 
 // Flujo 2: registrar anchetas. Una ancheta se arma con productos que tienen stock físico,
 // así que aquí también se registran los productos.
@@ -12,7 +12,7 @@ export default function Catalog({ merchantId }) {
 
   const load = useCallback(async () => {
     try {
-      const [p, a] = await Promise.all([api.listProducts(merchantId), api.listAnchetas(merchantId)])
+      const [p, a] = await Promise.all([merchantApi.listProducts(merchantId), merchantApi.listAnchetas(merchantId)])
       setProducts(p)
       setAnchetas(a)
       setLoadError('')
@@ -54,7 +54,7 @@ function ProductSection({ merchantId, products, onChange }) {
 
   async function submit(e) {
     e.preventDefault()
-    const created = await run(() => api.createProduct(merchantId, { name: form.name, stock: Number(form.stock) }))
+    const created = await run(() => merchantApi.createProduct(merchantId, { name: form.name, stock: Number(form.stock) }))
     if (created) {
       setForm({ name: '', stock: '' })
       onChange()
@@ -125,7 +125,7 @@ function AnchetaForm({ merchantId, products, onChange }) {
         .filter((it) => it.productId)
         .map((it) => ({ productId: it.productId, quantity: Number(it.quantity) })),
     }
-    const created = await run(() => api.createAncheta(merchantId, body))
+    const created = await run(() => merchantApi.createAncheta(merchantId, body))
     if (created) {
       setForm(EMPTY_ANCHETA)
       onChange()

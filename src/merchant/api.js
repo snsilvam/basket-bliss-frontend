@@ -1,0 +1,18 @@
+import { merchantPath as m, request } from '../shared/api/http'
+
+// Endpoints que usa el panel del merchant. El backend solo deja tocar el merchant del token.
+export const merchantApi = {
+  // Flujo 1: registra la tienda del usuario con sesión (el email sale de la sesión).
+  createMerchant: (body) => request('/merchants', { method: 'POST', body }),
+  getMerchant: (merchantId) => request(m(merchantId)),
+
+  // Flujo 2
+  listProducts: (merchantId) => request(`${m(merchantId)}/products`),
+  createProduct: (merchantId, body) => request(`${m(merchantId)}/products`, { method: 'POST', body }),
+  listAnchetas: (merchantId) => request(`${m(merchantId)}/anchetas`),
+  createAncheta: (merchantId, body) => request(`${m(merchantId)}/anchetas`, { method: 'POST', body }),
+
+  // Flujo 3: los customers llegan por invitación.
+  listCustomers: (merchantId) => request(`${m(merchantId)}/customers`),
+  createInvitation: (merchantId) => request(`${m(merchantId)}/invitations`, { method: 'POST' }),
+}
