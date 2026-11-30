@@ -52,5 +52,39 @@ src/
 Regla: `merchant/` y `customer/` solo importan de `shared/`, nunca entre sí. Así, si algún día
 se separan en dos apps, basta con mover carpetas.
 
-En producción, el servidor que sirva `dist/` debe devolver `index.html` para cualquier ruta
-(`/m/...`, `/c/...`), porque el enrutado lo hace React Router en el navegador.
+## Despliegue
+
+Flujo de ramas: rama de feature → `main` (integración) → `production` (despliegue). Un push a
+`production` ejecuta [`.github/workflows/front-deploy.yml`](.github/workflows/front-deploy.yml),
+que hace esto en orden:
+
+1. `npm ci`, revisa que existan las variables `VITE_FIREBASE_*` y corre `npm run build`. Si algo
+   falla, no despliega.
+2. Se autentica en GCP con Workload Identity Federation. No hay llaves JSON ni secrets.
+3. Publica `dist/` en Firebase Hosting (sitio `basket-bliss-515621`,
+   https://basket-bliss-515621.web.app) con `firebase-tools deploy --only hosting`. El commit
+   queda como mensaje de la versión.
+
+Un push a `main` o a cualquier otra rama no publica nada.
+
+[`firebase.json`](firebase.json) define estas reglas:
+- `/api/**` se reescribe hacia el servicio de Cloud Run `basket-bliss-backend` (`us-central1`).
+  Así el sitio y la API comparten dominio y no hace falta CORS, igual que con el proxy de Vite
+  en desarrollo.
+- Cualquier otra ruta (`/m/...`, `/c/...`) sirve `index.html`: el enrutado lo hace React Router.
+- `/assets/**` (archivos con hash en el nombre) se cachea un año; el resto se revalida siempre
+  (`Cache-Control: no-cache`), así una versión nueva aparece al recargar.
+
+La configuración web de Firebase va como **variables** del repo en GitHub (*Settings → Secrets
+and variables → Actions → Variables*): `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`,
+`VITE_FIREBASE_PROJECT_ID` y `VITE_FIREBASE_APP_ID`, con los mismos valores de `.env.local`.
+No son secretos: la config web de Firebase es pública por diseño.
+
+- **Publicar**: `git push origin main:production`, siempre después del backend si el cambio
+  depende de él.
+- **Relanzar sin commits**: *Actions → Deploy to Firebase Hosting → Run workflow*, sobre
+  `production`.
+- **Revertir**: haz `git revert <commit>` en `main` y luego `git push origin main:production`.
+
+La configuración inicial de GCP (APIs, cuentas de servicio y Workload Identity) está en
+`scripts/setup-gcp.sh` del repo del backend.
