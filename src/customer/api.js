@@ -1,0 +1,18 @@
+import { customerPath as c, merchantPath as m, request } from '../shared/api/http'
+
+// Endpoints que usa la tienda del customer. El backend solo deja ver su tienda y sus compras.
+export const customerApi = {
+  // Alta: acepta la invitación del merchant y queda como customer de esa tienda.
+  acceptInvitation: (token, body) =>
+    request(`/invitations/${encodeURIComponent(token)}/accept`, { method: 'POST', body }),
+
+  getMerchant: (merchantId) => request(m(merchantId)),
+
+  // Flujo 4
+  listAnchetas: (merchantId) => request(`${m(merchantId)}/anchetas`),
+
+  // Flujo 5
+  listOrders: (merchantId, customerId) => request(`${c(merchantId, customerId)}/orders`),
+  createOrder: (merchantId, customerId, body) =>
+    request(`${c(merchantId, customerId)}/orders`, { method: 'POST', body }),
+}
