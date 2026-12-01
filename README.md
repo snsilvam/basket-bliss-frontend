@@ -2,8 +2,14 @@
 
 Una sola app con dos áreas separadas por ruta:
 
-- **`/m` — Merchant:** registro de la tienda, Anchetas y Customers (invitaciones).
-- **`/c` — Customer:** aceptar invitación (`/c/invitacion/:token`) y Tienda (ver anchetas y comprar).
+- **`/m` — Merchant:** registro de la tienda, Anchetas, Órdenes (cambia el estado a mano) y
+  Customers (invitaciones).
+- **`/c` — Customer:** aceptar invitación (`/c/invitacion/:token`) y Tienda (ver anchetas, comprar
+  y ver el estado de sus compras, sin poder cambiarlo).
+
+Estados de una orden: Pendiente de pago → Pagada → En progreso → En camino → Entregada. En
+**Órdenes** el merchant la avanza un paso o la regresa uno si se equivocó; cada cambio queda en el
+historial de la orden.
 
 El rol (`merchant` / `customer`) viene en los custom claims del token de Firebase y lo asigna el
 backend: al registrar la tienda, o al aceptar el enlace de invitación que genera el merchant.
@@ -36,6 +42,7 @@ src/
     pages/Onboarding.jsx  flujo 1: registrar la tienda
     pages/Catalog.jsx     flujo 2 (productos + anchetas)
     pages/Customers.jsx   flujo 3: enlace de invitación + lista de customers
+    pages/Orders.jsx      flujo 6: órdenes de todos los customers y cambio de estado
   customer/               área del customer — no importa nada de merchant/
     CustomerApp.jsx       marco; la tienda sale del claim merchantId
     pages/AcceptInvitation.jsx  alta del customer por invitación
@@ -44,9 +51,9 @@ src/
   shared/                 lo que usan las dos áreas
     api/http.js           cliente HTTP base (adjunta el ID token)
     auth/                 Firebase, AuthProvider/useAuth (con rol), RequireAuth
-    components/           AppShell, AnchetaCard
+    components/           AppShell, AnchetaCard, OrderStatusBadge
     hooks/                useAction
-    lib/format.js         formato COP/fechas, estados de orden
+    lib/format.js         formato COP/fechas, flujo y nombres de los estados de orden
 ```
 
 Regla: `merchant/` y `customer/` solo importan de `shared/`, nunca entre sí. Así, si algún día

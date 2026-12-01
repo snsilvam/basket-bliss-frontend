@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { customerApi } from '../api'
-import { ORDER_STATUS, formatCOP, formatDate } from '../../shared/lib/format'
+import { formatCOP, formatDate } from '../../shared/lib/format'
 import { useAction } from '../../shared/hooks/useAction'
 import AnchetaCard from '../../shared/components/AnchetaCard'
+import OrderStatusBadge from '../../shared/components/OrderStatusBadge'
 
 // Flujo 4: ver anchetas en venta. Flujo 5: comprar una ancheta (sin pasarela de pagos).
 export default function Shop({ merchant, customerId }) {
@@ -98,7 +99,7 @@ export default function Shop({ merchant, customerId }) {
                   <td className="num">{o.quantity}</td>
                   <td className="num">{formatCOP(o.total)}</td>
                   <td>
-                    <span className="badge pending">{ORDER_STATUS[o.status] ?? o.status}</span>
+                    <OrderStatusBadge status={o.status} />
                   </td>
                 </tr>
               ))}
