@@ -2,8 +2,10 @@ import { formatCOP } from '../lib/format'
 
 export default function AnchetaCard({ ancheta, children }) {
   const soldOut = ancheta.available === 0
+  const cover = ancheta.images?.[0]
   return (
     <article className="ancheta">
+      {cover && <img className="ancheta-cover" src={cover.url} alt={ancheta.name} loading="lazy" />}
       <header>
         <h3>{ancheta.name}</h3>
         <span className="price">{formatCOP(ancheta.price)}</span>

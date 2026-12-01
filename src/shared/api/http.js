@@ -4,15 +4,16 @@ import { auth } from '../auth/firebase'
 // Cada área (merchant/, customer/) arma su propio cliente encima de esto.
 // Si hay sesión, envía el ID token de Firebase para que el backend sepa quién llama.
 export async function request(path, { method = 'GET', body } = {}) {
+  const isForm = body instanceof FormData
   const headers = {}
-  if (body) headers['Content-Type'] = 'application/json'
+  if (body && !isForm) headers['Content-Type'] = 'application/json'
   const token = await auth?.currentUser?.getIdToken()
   if (token) headers.Authorization = `Bearer ${token}`
 
   const res = await fetch(`/api${path}`, {
     method,
     headers,
-    body: body ? JSON.stringify(body) : undefined,
+    body: body && !isForm ? JSON.stringify(body) : body,
   })
   const data = await res.json().catch(() => null)
   if (!res.ok) {

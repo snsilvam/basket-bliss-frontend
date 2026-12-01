@@ -330,6 +330,69 @@ button.ghost:hover:not(:disabled) {
   gap: 8px;
 }
 
+.ancheta-cover {
+  width: calc(100% + 32px);
+  margin: -16px -16px 0;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--accent-soft);
+}
+
+.ancheta-images {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thumbs li {
+  position: relative;
+}
+
+.thumbs img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  display: block;
+}
+
+.thumbs button {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  padding: 0 6px;
+  line-height: 1.4;
+  font-size: 0.75rem;
+  background: var(--surface);
+  border-radius: 999px;
+}
+
+.upload {
+  align-self: flex-start;
+  cursor: pointer;
+  color: var(--accent-strong);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.upload.disabled {
+  cursor: default;
+  color: var(--muted);
+}
+
 .ancheta header {
   display: flex;
   justify-content: space-between;
