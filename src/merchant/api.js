@@ -15,4 +15,9 @@ export const merchantApi = {
   // Flujo 3: los customers llegan por invitación.
   listCustomers: (merchantId) => request(`${m(merchantId)}/customers`),
   createInvitation: (merchantId) => request(`${m(merchantId)}/invitations`, { method: 'POST' }),
+
+  // Flujo 6: órdenes de todos los customers. Solo el merchant cambia el estado, a mano.
+  listOrders: (merchantId) => request(`${m(merchantId)}/orders`),
+  updateOrderStatus: (merchantId, orderId, status) =>
+    request(`${m(merchantId)}/orders/${encodeURIComponent(orderId)}`, { method: 'PATCH', body: { status } }),
 }

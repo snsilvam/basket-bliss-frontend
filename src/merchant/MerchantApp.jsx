@@ -6,11 +6,13 @@ import { merchantApi } from './api'
 import Onboarding from './pages/Onboarding'
 import Catalog from './pages/Catalog'
 import Customers from './pages/Customers'
+import Orders from './pages/Orders'
 
 // Área del merchant (/m/*). El merchant sale de la sesión (claim merchantId).
 
 const TABS = [
   { path: 'catalog', label: 'Anchetas' },
+  { path: 'orders', label: 'Órdenes' },
   { path: 'customers', label: 'Customers' },
 ]
 
@@ -53,6 +55,7 @@ export default function MerchantApp() {
       <Routes>
         <Route index element={<Navigate to="catalog" replace />} />
         <Route path="catalog" element={<Catalog merchantId={merchantId} />} />
+        <Route path="orders" element={<Orders merchantId={merchantId} />} />
         <Route path="customers" element={<Customers merchantId={merchantId} />} />
         <Route path="*" element={<Navigate to="/m" replace />} />
       </Routes>
