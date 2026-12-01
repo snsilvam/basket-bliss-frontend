@@ -11,6 +11,15 @@ export const merchantApi = {
   createProduct: (merchantId, body) => request(`${m(merchantId)}/products`, { method: 'POST', body }),
   listAnchetas: (merchantId) => request(`${m(merchantId)}/anchetas`),
   createAncheta: (merchantId, body) => request(`${m(merchantId)}/anchetas`, { method: 'POST', body }),
+  addAnchetaImage: (merchantId, anchetaId, file) => {
+    const body = new FormData()
+    body.append('image', file)
+    return request(`${m(merchantId)}/anchetas/${encodeURIComponent(anchetaId)}/images`, { method: 'POST', body })
+  },
+  removeAnchetaImage: (merchantId, anchetaId, imageId) =>
+    request(`${m(merchantId)}/anchetas/${encodeURIComponent(anchetaId)}/images/${encodeURIComponent(imageId)}`, {
+      method: 'DELETE',
+    }),
 
   // Flujo 3: los customers llegan por invitación.
   listCustomers: (merchantId) => request(`${m(merchantId)}/customers`),

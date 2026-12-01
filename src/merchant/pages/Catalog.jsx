@@ -3,6 +3,7 @@ import { merchantApi } from '../api'
 import { useAction } from '../../shared/hooks/useAction'
 import AnchetaCard from '../../shared/components/AnchetaCard'
 import { formatCOP } from '../../shared/lib/format'
+import { shrinkImage } from '../../shared/lib/image'
 
 // Flujo 2: registrar anchetas. Una ancheta se arma con productos que tienen stock físico,
 // así que aquí también se registran los productos.
@@ -40,7 +41,9 @@ export default function Catalog({ merchantId }) {
         ) : (
           <div className="ancheta-grid">
             {anchetas.map((a) => (
-              <AnchetaCard key={a.id} ancheta={a} />
+              <AnchetaCard key={a.id} ancheta={a}>
+                <AnchetaImages merchantId={merchantId} ancheta={a} onChange={load} />
+              </AnchetaCard>
             ))}
           </div>
         )}
@@ -216,5 +219,65 @@ function AnchetaForm({ merchantId, products, onChange }) {
         </form>
       )}
     </section>
+  )
+}
+
+// Deben coincidir con los límites del backend (internal/anchetas/images.go).
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024
+const MAX_IMAGES = 6
+
+function AnchetaImages({ merchantId, ancheta, onChange }) {
+  const { busy, error, run } = useAction()
+  const images = ancheta.images ?? []
+
+  async function upload(e) {
+    const files = [...e.target.files]
+    e.target.value = ''
+    const ok = await run(async () => {
+      if (images.length + files.length > MAX_IMAGES) throw new Error(`Máximo ${MAX_IMAGES} fotos por ancheta`)
+      for (const original of files) {
+        const f = await shrinkImage(original)
+        // El límite aplica a la foto ya reducida, así que se aceptan originales grandes.
+        if (f.size > MAX_IMAGE_BYTES) throw new Error(`"${original.name}" pesa más de 5 MB aun reducida`)
+        await merchantApi.addAnchetaImage(merchantId, ancheta.id, f)
+      }
+      return true
+    })
+    // Aun si una falla, las anteriores ya se subieron: se recarga siempre.
+    if (ok || files.length > 1) onChange()
+  }
+
+  async function remove(imageId) {
+    if (await run(() => merchantApi.removeAnchetaImage(merchantId, ancheta.id, imageId).then(() => true))) onChange()
+  }
+
+  return (
+    <div className="ancheta-images">
+      {images.length > 0 && (
+        <ul className="thumbs">
+          {images.map((img) => (
+            <li key={img.id}>
+              <img src={img.url} alt="" loading="lazy" />
+              <button
+                type="button"
+                className="ghost"
+                aria-label="Borrar foto"
+                disabled={busy}
+                onClick={() => remove(img.id)}
+              >
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {images.length < MAX_IMAGES && (
+        <label className={busy ? 'upload disabled' : 'upload'}>
+          {busy ? 'Subiendo…' : '+ Agregar fotos'}
+          <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden disabled={busy} onChange={upload} />
+        </label>
+      )}
+      {error && <p className="error">{error}</p>}
+    </div>
   )
 }
