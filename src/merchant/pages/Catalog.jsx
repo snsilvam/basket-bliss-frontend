@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { merchantApi } from '../api'
 import { useAction } from '../../shared/hooks/useAction'
 import AnchetaCard from '../../shared/components/AnchetaCard'
+import { formatCOP } from '../../shared/lib/format'
 
 // Flujo 2: registrar anchetas. Una ancheta se arma con productos que tienen stock físico,
 // así que aquí también se registran los productos.
@@ -49,14 +50,14 @@ export default function Catalog({ merchantId }) {
 }
 
 function ProductSection({ merchantId, products, onChange }) {
-  const [form, setForm] = useState({ name: '', stock: '' })
+  const [form, setForm] = useState({ name: '', price: '', stock: '' })
   const { busy, error, run } = useAction()
 
   async function submit(e) {
     e.preventDefault()
-    const created = await run(() => merchantApi.createProduct(merchantId, { name: form.name, stock: Number(form.stock) }))
+    const created = await run(() => merchantApi.createProduct(merchantId, { name: form.name, price: Number(form.price), stock: Number(form.stock) }))
     if (created) {
-      setForm({ name: '', stock: '' })
+      setForm({ name: '', price: '', stock: '' })
       onChange()
     }
   }
@@ -69,6 +70,16 @@ function ProductSection({ merchantId, products, onChange }) {
         <label className="grow">
           Nombre
           <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+        </label>
+        <label className="narrow">
+          Precio (COP)
+          <input
+            type="number"
+            min="1"
+            value={form.price}
+            onChange={(e) => setForm({ ...form, price: e.target.value })}
+            required
+          />
         </label>
         <label className="narrow">
           Stock
@@ -88,6 +99,7 @@ function ProductSection({ merchantId, products, onChange }) {
           <thead>
             <tr>
               <th>Producto</th>
+              <th className="num">Precio</th>
               <th className="num">Stock</th>
             </tr>
           </thead>
@@ -95,6 +107,7 @@ function ProductSection({ merchantId, products, onChange }) {
             {products.map((p) => (
               <tr key={p.id}>
                 <td>{p.name}</td>
+                <td className="num">{p.price ? formatCOP(p.price) : '—'}</td>
                 <td className="num">{p.stock}</td>
               </tr>
             ))}
