@@ -15,4 +15,8 @@ export const customerApi = {
   listOrders: (merchantId, customerId) => request(`${c(merchantId, customerId)}/orders`),
   createOrder: (merchantId, customerId, body) =>
     request(`${c(merchantId, customerId)}/orders`, { method: 'POST', body }),
+
+  // Pago en Mercado Pago: responde { url } y el front lleva al customer allá.
+  checkout: (merchantId, customerId, orderId) =>
+    request(`${c(merchantId, customerId)}/orders/${encodeURIComponent(orderId)}/checkout`, { method: 'POST' }),
 }

@@ -1,11 +1,22 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { customerApi } from '../api'
 import { formatCOP, formatDate } from '../../shared/lib/format'
 import { useAction } from '../../shared/hooks/useAction'
 import AnchetaCard from '../../shared/components/AnchetaCard'
 import OrderStatusBadge from '../../shared/components/OrderStatusBadge'
 
-// Flujo 4: ver anchetas en venta. Flujo 5: comprar una ancheta (sin pasarela de pagos).
+// Lo que ve el customer al volver de Mercado Pago (?pago= en las URLs de regreso del checkout).
+const PAYMENT_RESULT = {
+  aprobado: { className: 'notice', text: 'Recibimos tu pago. En unos segundos la orden pasa a Pagada.' },
+  pendiente: {
+    className: 'notice',
+    text: 'Tu pago quedó pendiente en Mercado Pago. La orden pasa a Pagada cuando se apruebe.',
+  },
+  rechazado: { className: 'error', text: 'El pago no se completó. Puedes intentarlo de nuevo con «Pagar» en Mis compras.' },
+}
+
+// Flujo 4: ver anchetas en venta. Flujo 5: comprar una ancheta y pagarla en Mercado Pago.
 export default function Shop({ merchant, customerId }) {
   const merchantId = merchant.id
   const [anchetas, setAnchetas] = useState([])
@@ -14,6 +25,8 @@ export default function Shop({ merchant, customerId }) {
   const [notice, setNotice] = useState('')
   const [loadError, setLoadError] = useState('')
   const { busy, error, run } = useAction()
+  const [searchParams] = useSearchParams()
+  const paymentResult = PAYMENT_RESULT[searchParams.get('pago')]
 
   const loadAnchetas = useCallback(async () => {
     setAnchetas(await customerApi.listAnchetas(merchantId))
@@ -27,15 +40,34 @@ export default function Shop({ merchant, customerId }) {
     Promise.all([loadAnchetas(), loadOrders()]).catch((e) => setLoadError(e.message))
   }, [loadAnchetas, loadOrders])
 
+  // Mercado Pago avisa al backend (webhook) por su lado y puede tardar un poco más que el
+  // regreso del customer: se vuelven a pedir las compras unos segundos después.
+  useEffect(() => {
+    if (!paymentResult) return
+    const timer = setTimeout(() => loadOrders().catch((e) => setLoadError(e.message)), 5000)
+    return () => clearTimeout(timer)
+  }, [paymentResult, loadOrders])
+
+  // Lleva al customer a pagar la orden en Mercado Pago. Devuelve false si no se pudo.
+  async function pay(order) {
+    const checkout = await run(() => customerApi.checkout(merchantId, customerId, order.id))
+    if (!checkout) return false
+    setNotice('Te llevamos a Mercado Pago para pagar…')
+    window.location.assign(checkout.url)
+    return true
+  }
+
   async function buy(ancheta) {
     setNotice('')
     const quantity = Number(quantities[ancheta.id] || 1)
     const order = await run(() => customerApi.createOrder(merchantId, customerId, { anchetaId: ancheta.id, quantity }))
-    if (order) {
-      setNotice(`Orden creada: ${order.quantity} × ${order.anchetaName} por ${formatCOP(order.total)}.`)
-      setQuantities({ ...quantities, [ancheta.id]: 1 })
-      await Promise.all([loadAnchetas(), loadOrders()]).catch((e) => setLoadError(e.message))
-    }
+    if (!order) return
+    setQuantities({ ...quantities, [ancheta.id]: 1 })
+    if (await pay(order)) return
+
+    // La orden ya existe, pero no se pudo abrir el pago: queda en Mis compras para pagarla después.
+    setNotice(`Orden creada: ${order.quantity} × ${order.anchetaName} por ${formatCOP(order.total)}. Puedes pagarla desde Mis compras.`)
+    await Promise.all([loadAnchetas(), loadOrders()]).catch((e) => setLoadError(e.message))
   }
 
   return (
@@ -47,6 +79,7 @@ export default function Shop({ merchant, customerId }) {
         </div>
       </section>
 
+      {paymentResult && <p className={paymentResult.className}>{paymentResult.text}</p>}
       {loadError && <p className="error">{loadError}</p>}
       {error && <p className="error">{error}</p>}
       {notice && <p className="notice">{notice}</p>}
@@ -89,6 +122,7 @@ export default function Shop({ merchant, customerId }) {
                 <th className="num">Cant.</th>
                 <th className="num">Total</th>
                 <th>Estado</th>
+                <th>Pago</th>
               </tr>
             </thead>
             <tbody>
@@ -100,6 +134,13 @@ export default function Shop({ merchant, customerId }) {
                   <td className="num">{formatCOP(o.total)}</td>
                   <td>
                     <OrderStatusBadge status={o.status} />
+                  </td>
+                  <td>
+                    {o.status === 'pending_payment' && (
+                      <button className="secondary" disabled={busy} onClick={() => pay(o)}>
+                        Pagar
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
