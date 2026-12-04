@@ -6,11 +6,22 @@ export const merchantApi = {
   createMerchant: (body) => request('/merchants', { method: 'POST', body }),
   getMerchant: (merchantId) => request(m(merchantId)),
 
+  // Portada de la Tienda que ven los customers: eslogan, WhatsApp, logo y foto de portada.
+  updateMerchant: (merchantId, body) => request(m(merchantId), { method: 'PATCH', body }),
+  setMerchantImage: (merchantId, kind, file) => {
+    const body = new FormData()
+    body.append('image', file)
+    return request(`${m(merchantId)}/branding/${kind}`, { method: 'PUT', body })
+  },
+  removeMerchantImage: (merchantId, kind) => request(`${m(merchantId)}/branding/${kind}`, { method: 'DELETE' }),
+
   // Flujo 2
   listProducts: (merchantId) => request(`${m(merchantId)}/products`),
   createProduct: (merchantId, body) => request(`${m(merchantId)}/products`, { method: 'POST', body }),
   listAnchetas: (merchantId) => request(`${m(merchantId)}/anchetas`),
   createAncheta: (merchantId, body) => request(`${m(merchantId)}/anchetas`, { method: 'POST', body }),
+  updateAncheta: (merchantId, anchetaId, body) =>
+    request(`${m(merchantId)}/anchetas/${encodeURIComponent(anchetaId)}`, { method: 'PATCH', body }),
   addAnchetaImage: (merchantId, anchetaId, file) => {
     const body = new FormData()
     body.append('image', file)

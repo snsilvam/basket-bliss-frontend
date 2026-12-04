@@ -7,6 +7,7 @@ import Onboarding from './pages/Onboarding'
 import Catalog from './pages/Catalog'
 import Customers from './pages/Customers'
 import Orders from './pages/Orders'
+import Store from './pages/Store'
 
 // Área del merchant (/m/*). El merchant sale de la sesión (claim merchantId).
 
@@ -14,6 +15,7 @@ const TABS = [
   { path: 'catalog', label: 'Anchetas' },
   { path: 'orders', label: 'Órdenes' },
   { path: 'customers', label: 'Customers' },
+  { path: 'store', label: 'Mi tienda' },
 ]
 
 export default function MerchantApp() {
@@ -57,6 +59,7 @@ export default function MerchantApp() {
         <Route path="catalog" element={<Catalog merchantId={merchantId} />} />
         <Route path="orders" element={<Orders merchantId={merchantId} />} />
         <Route path="customers" element={<Customers merchantId={merchantId} />} />
+        <Route path="store" element={merchant && <Store merchant={merchant} onChange={setMerchant} />} />
         <Route path="*" element={<Navigate to="/m" replace />} />
       </Routes>
     </AppShell>

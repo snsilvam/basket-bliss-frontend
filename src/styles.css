@@ -1,3 +1,9 @@
+/* Orden de las capas: base (todo este archivo, lo comparten las dos áreas) y shop (la Tienda
+   del customer, customer/shop.css). Una capa posterior gana sin importar la especificidad,
+   así la Tienda no pelea con los estilos globales de button, label, .card, etc. */
+@layer base, shop;
+
+@layer base {
 :root {
   --accent: #e8611a;
   --accent-strong: #c94f10;
@@ -680,3 +686,128 @@ a.area-card:hover {
     justify-content: flex-start;
   }
 }
+
+/* Mi tienda (merchant): portada que ven los customers */
+.hint {
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.store-preview {
+  display: flex;
+  align-items: flex-end;
+  min-height: 150px;
+  margin-bottom: 12px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, #fff5eb, #f8cfb3) center / cover no-repeat;
+}
+
+.store-preview.has-cover {
+  box-shadow: inset 0 -90px 60px -30px rgb(28 16 10 / 0.75);
+  color: #fff;
+}
+
+.store-preview-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.store-preview-body strong {
+  font-size: 1.3rem;
+}
+
+.store-preview-logo {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+.store-preview-logo.mono {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+}
+
+.store-images {
+  display: grid;
+  gap: 8px;
+}
+
+.store-image {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.store-image .error {
+  flex-basis: 100%;
+}
+
+.store-image-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Ocasiones y vendidas de una ancheta (merchant) */
+.occasion-line {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ancheta-occasions {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.ancheta-occasions summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+
+.ancheta-occasions .chips {
+  margin: 8px 0 0;
+}
+
+/* Dedicatoria de la orden (merchant) */
+.gift-message {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--accent-soft);
+  font-style: italic;
+  white-space: pre-line;
+}
+
+.gift-message .muted {
+  margin: 0;
+  font-style: normal;
+  font-size: 0.75rem;
+}
+} /* @layer base */

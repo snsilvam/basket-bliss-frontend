@@ -126,6 +126,12 @@ function OrderRow({ order, busy, error, onMove }) {
         </span>
         <span className="muted">Comprada el {formatDate(order.createdAt)}</span>
         {order.paymentId && <span className="muted">Pagada en Mercado Pago · pago {order.paymentId}</span>}
+        {order.giftMessage && (
+          <blockquote className="gift-message">
+            <span className="muted">Dedicatoria para la tarjeta</span>
+            {order.giftMessage}
+          </blockquote>
+        )}
       </div>
 
       <div className="order-side">
