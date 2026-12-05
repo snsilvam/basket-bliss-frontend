@@ -9,7 +9,7 @@ export const customerApi = {
   getMerchant: (merchantId) => request(m(merchantId)),
 
   // Flujo 4
-  listAnchetas: (merchantId) => request(`${m(merchantId)}/anchetas`).then((list) => (list ?? []).map(withLists)),
+  listAnchetas: (merchantId) => request(`${m(merchantId)}/anchetas`).then((list) => (list ?? []).filter((a) => !a.status || a.status === 'published').map(withLists)),
 
   // Flujo 5
   listOrders: (merchantId, customerId) => request(`${c(merchantId, customerId)}/orders`),

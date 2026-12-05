@@ -18,6 +18,7 @@ export const merchantApi = {
   // Flujo 2
   listProducts: (merchantId) => request(`${m(merchantId)}/products`),
   createProduct: (merchantId, body) => request(`${m(merchantId)}/products`, { method: 'POST', body }),
+  deleteProduct: (merchantId, productId) => request(`${m(merchantId)}/products/${encodeURIComponent(productId)}`, { method: 'DELETE' }),
   listAnchetas: (merchantId) => request(`${m(merchantId)}/anchetas`),
   createAncheta: (merchantId, body) => request(`${m(merchantId)}/anchetas`, { method: 'POST', body }),
   updateAncheta: (merchantId, anchetaId, body) =>

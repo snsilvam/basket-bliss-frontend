@@ -43,6 +43,7 @@ export default function Catalog({ merchantId }) {
           <div className="ancheta-grid">
             {anchetas.map((a) => (
               <AnchetaCard key={a.id} ancheta={a}>
+                <AnchetaStatus merchantId={merchantId} ancheta={a} onChange={load} />
                 <AnchetaOccasions merchantId={merchantId} ancheta={a} onChange={load} />
                 <AnchetaImages merchantId={merchantId} ancheta={a} onChange={load} />
               </AnchetaCard>
@@ -57,6 +58,12 @@ export default function Catalog({ merchantId }) {
 function ProductSection({ merchantId, products, onChange }) {
   const [form, setForm] = useState({ name: '', price: '', stock: '' })
   const { busy, error, run } = useAction()
+
+  async function remove(product) {
+    if (!window.confirm(`¿Eliminar el producto "${product.name}"?`)) return
+    const deleted = await run(() => merchantApi.deleteProduct(merchantId, product.id).then(() => true))
+    if (deleted) onChange()
+  }
 
   async function submit(e) {
     e.preventDefault()
@@ -106,6 +113,7 @@ function ProductSection({ merchantId, products, onChange }) {
               <th>Producto</th>
               <th className="num">Precio</th>
               <th className="num">Stock</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -114,13 +122,29 @@ function ProductSection({ merchantId, products, onChange }) {
                 <td>{p.name}</td>
                 <td className="num">{p.price ? formatCOP(p.price) : '—'}</td>
                 <td className="num">{p.stock}</td>
+                <td className="num"><button type="button" className="ghost" disabled={busy} onClick={() => remove(p)}>Eliminar</button></td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
+      {error && <p className="error">{error}</p>}
     </section>
   )
+}
+
+function AnchetaStatus({ merchantId, ancheta, onChange }) {
+  const { busy, error, run } = useAction()
+  const status = ancheta.status || 'published'
+  const next = status === 'published' ? 'draft' : 'published'
+  async function change() {
+    if (await run(() => merchantApi.updateAncheta(merchantId, ancheta.id, { status: next }))) onChange()
+  }
+  return <div>
+    <span className="muted">{status === 'draft' ? 'Borrador' : 'Publicada'}</span>{' '}
+    <button type="button" className="ghost" disabled={busy} onClick={change}>{status === 'draft' ? 'Publicar' : 'Pasar a borrador'}</button>
+    {error && <p className="error">{error}</p>}
+  </div>
 }
 
 const EMPTY_ANCHETA = { name: '', description: '', price: '', occasions: [], items: [{ productId: '', quantity: 1 }] }
