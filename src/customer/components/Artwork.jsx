@@ -3,10 +3,10 @@ import { hashOf, initials } from '../lib/shop'
 
 // Fondos cálidos para lo que no tiene foto. Se elige uno estable según el nombre.
 const PALETTES = [
-  ['#fde3cf', '#f6a877'],
-  ['#fbe9d0', '#e9b65b'],
-  ['#fadcd9', '#e98a7b'],
-  ['#efe4d2', '#c9a27a'],
+  ['var(--color-ivory)', 'var(--color-rose-soft)'],
+  ['var(--color-beige)', 'var(--color-gold-soft)'],
+  ['var(--color-beige)', 'var(--color-rose-soft)'],
+  ['var(--color-ivory)', 'var(--color-gold-soft)'],
 ]
 
 // AnchetaArt reemplaza la foto de una ancheta que todavía no tiene: un regalo con su inicial.
