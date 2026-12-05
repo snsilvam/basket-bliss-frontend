@@ -60,8 +60,8 @@ export default function Orders({ merchantId }) {
         </button>
       </div>
       <p className="muted">
-        Cambia el estado a mano a medida que avanza cada orden. Si te equivocas, regrésala un paso. Tus customers
-        ven el estado en sus compras.
+        Cuando un customer paga en Mercado Pago, la orden pasa sola a Pagada. Desde ahí, cambia el estado a mano a
+        medida que avanza cada orden. Si te equivocas, regrésala un paso. Tus customers ven el estado en sus compras.
       </p>
 
       <div className="chips" role="group" aria-label="Filtrar por estado">
@@ -125,6 +125,13 @@ function OrderRow({ order, busy, error, onMove }) {
           {order.customerEmail && ` · ${order.customerEmail}`}
         </span>
         <span className="muted">Comprada el {formatDate(order.createdAt)}</span>
+        {order.paymentId && <span className="muted">Pagada en Mercado Pago · pago {order.paymentId}</span>}
+        {order.giftMessage && (
+          <blockquote className="gift-message">
+            <span className="muted">Dedicatoria para la tarjeta</span>
+            {order.giftMessage}
+          </blockquote>
+        )}
       </div>
 
       <div className="order-side">

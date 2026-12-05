@@ -1,10 +1,16 @@
 import { useEffect, useState } from 'react'
-import { Navigate, NavLink, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import AppShell from '../shared/components/AppShell'
 import { useAuth } from '../shared/auth/AuthProvider'
 import { customerApi } from './api'
 import AcceptInvitation from './pages/AcceptInvitation'
 import Shop from './pages/Shop'
+import { ShopSkeleton } from './components/Feedback'
+// Fuentes de la Tienda, servidas desde el propio sitio. Van en el chunk del customer: el panel
+// del merchant no las descarga.
+import '@fontsource-variable/fraunces/opsz.css'
+import '@fontsource-variable/fraunces/opsz-italic.css'
+import '@fontsource-variable/plus-jakarta-sans'
 
 // Área del customer (/c/*). La tienda sale de la sesión (claim merchantId) y el customer es el uid.
 
@@ -22,14 +28,10 @@ export default function CustomerApp() {
   }, [role, merchantId])
 
   const isCustomer = role === 'customer'
-  const nav = isCustomer && (
-    <NavLink to="/c/shop" className={({ isActive }) => (isActive ? 'tab active' : 'tab')}>
-      Tienda
-    </NavLink>
-  )
 
+  // La Tienda es la única pantalla del customer: sin pestañas, la portada presenta la tienda.
   return (
-    <AppShell area="Customer" actions={merchant && <strong>{merchant.name}</strong>} nav={nav}>
+    <AppShell className="shop-app">
       {error && <p className="error">{error}</p>}
       <Routes>
         {/* La invitación se abre con cualquier sesión; el backend valida quién puede aceptarla. */}
@@ -37,7 +39,10 @@ export default function CustomerApp() {
         {isCustomer ? (
           <>
             <Route index element={<Navigate to="shop" replace />} />
-            <Route path="shop" element={merchant && <Shop merchant={merchant} customerId={user.uid} />} />
+            <Route
+              path="shop"
+              element={merchant ? <Shop merchant={merchant} customerId={user.uid} /> : !error && <ShopSkeleton />}
+            />
             <Route path="*" element={<Navigate to="/c" replace />} />
           </>
         ) : (

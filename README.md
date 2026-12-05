@@ -4,12 +4,19 @@ Una sola app con dos áreas separadas por ruta:
 
 - **`/m` — Merchant:** registro de la tienda, Anchetas, Órdenes (cambia el estado a mano) y
   Customers (invitaciones).
-- **`/c` — Customer:** aceptar invitación (`/c/invitacion/:token`) y Tienda (ver anchetas, comprar
-  y ver el estado de sus compras, sin poder cambiarlo).
+- **`/c` — Customer:** aceptar invitación (`/c/invitacion/:token`) y Tienda (ver anchetas, comprar,
+  pagar en Mercado Pago y ver el estado de sus compras, sin poder cambiarlo).
 
 Estados de una orden: Pendiente de pago → Pagada → En progreso → En camino → Entregada. En
 **Órdenes** el merchant la avanza un paso o la regresa uno si se equivocó; cada cambio queda en el
 historial de la orden.
+
+**Pago:** al dar *Comprar*, se crea la orden y el front pide `.../orders/{orderId}/checkout` y
+lleva al customer a la URL de Mercado Pago. Al terminar, Mercado Pago lo regresa a
+`/c/shop?pago=aprobado|pendiente|rechazado`, donde se muestra el resultado. La orden pasa a Pagada
+cuando el backend recibe el aviso de Mercado Pago, que puede llegar unos segundos después; la
+Tienda vuelve a pedir las compras a los 5 s. Las órdenes pendientes tienen **Pagar** en *Mis
+compras*, por si el customer cerró la pestaña.
 
 El rol (`merchant` / `customer`) viene en los custom claims del token de Firebase y lo asigna el
 backend: al registrar la tienda, o al aceptar el enlace de invitación que genera el merchant.

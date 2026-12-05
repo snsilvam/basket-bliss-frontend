@@ -4,6 +4,7 @@ import { useAction } from '../../shared/hooks/useAction'
 import AnchetaCard from '../../shared/components/AnchetaCard'
 import { formatCOP } from '../../shared/lib/format'
 import { shrinkImage } from '../../shared/lib/image'
+import { OCCASIONS } from '../../shared/lib/occasions'
 
 // Flujo 2: registrar anchetas. Una ancheta se arma con productos que tienen stock físico,
 // así que aquí también se registran los productos.
@@ -42,6 +43,7 @@ export default function Catalog({ merchantId }) {
           <div className="ancheta-grid">
             {anchetas.map((a) => (
               <AnchetaCard key={a.id} ancheta={a}>
+                <AnchetaOccasions merchantId={merchantId} ancheta={a} onChange={load} />
                 <AnchetaImages merchantId={merchantId} ancheta={a} onChange={load} />
               </AnchetaCard>
             ))}
@@ -121,7 +123,7 @@ function ProductSection({ merchantId, products, onChange }) {
   )
 }
 
-const EMPTY_ANCHETA = { name: '', description: '', price: '', items: [{ productId: '', quantity: 1 }] }
+const EMPTY_ANCHETA = { name: '', description: '', price: '', occasions: [], items: [{ productId: '', quantity: 1 }] }
 
 function AnchetaForm({ merchantId, products, onChange }) {
   const [form, setForm] = useState(EMPTY_ANCHETA)
@@ -137,6 +139,7 @@ function AnchetaForm({ merchantId, products, onChange }) {
       name: form.name,
       description: form.description,
       price: Number(form.price),
+      occasions: form.occasions,
       items: form.items
         .filter((it) => it.productId)
         .map((it) => ({ productId: it.productId, quantity: Number(it.quantity) })),
@@ -173,6 +176,12 @@ function AnchetaForm({ merchantId, products, onChange }) {
               required
             />
           </label>
+
+          <fieldset>
+            <legend>Ocasiones (opcional)</legend>
+            <OccasionPicker value={form.occasions} onChange={(occasions) => setForm({ ...form, occasions })} />
+            <span className="hint">Tus customers filtran la Tienda por ocasión.</span>
+          </fieldset>
 
           <fieldset>
             <legend>Productos de la ancheta</legend>
@@ -222,7 +231,54 @@ function AnchetaForm({ merchantId, products, onChange }) {
   )
 }
 
-// Deben coincidir con los límites del backend (internal/anchetas/images.go).
+// Chips para marcar las ocasiones de una ancheta. value es la lista de claves marcadas.
+function OccasionPicker({ value, onChange, disabled }) {
+  function toggle(key) {
+    const next = value.includes(key) ? value.filter((k) => k !== key) : [...value, key]
+    // Mismo orden que la lista, como las guarda el backend.
+    onChange(OCCASIONS.map((o) => o.key).filter((k) => next.includes(k)))
+  }
+  return (
+    <div className="chips" role="group" aria-label="Ocasiones">
+      {OCCASIONS.map((o) => (
+        <button
+          key={o.key}
+          type="button"
+          className={value.includes(o.key) ? 'chip active' : 'chip'}
+          aria-pressed={value.includes(o.key)}
+          disabled={disabled}
+          onClick={() => toggle(o.key)}
+        >
+          {o.emoji} {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// Cambia las ocasiones de una ancheta ya registrada; se guarda con cada clic.
+function AnchetaOccasions({ merchantId, ancheta, onChange }) {
+  const [value, setValue] = useState(ancheta.occasions ?? [])
+  const { busy, error, run } = useAction()
+
+  async function save(next) {
+    const previous = value
+    setValue(next)
+    const updated = await run(() => merchantApi.updateAncheta(merchantId, ancheta.id, { occasions: next }))
+    if (updated) onChange()
+    else setValue(previous)
+  }
+
+  return (
+    <details className="ancheta-occasions">
+      <summary>Ocasiones{value.length > 0 && ` (${value.length})`}</summary>
+      <OccasionPicker value={value} onChange={save} disabled={busy} />
+      {error && <p className="error">{error}</p>}
+    </details>
+  )
+}
+
+// Deben coincidir con los límites del backend (internal/platform/photo y internal/anchetas/images.go).
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 const MAX_IMAGES = 6
 

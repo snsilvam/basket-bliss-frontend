@@ -9,10 +9,20 @@ export const customerApi = {
   getMerchant: (merchantId) => request(m(merchantId)),
 
   // Flujo 4
-  listAnchetas: (merchantId) => request(`${m(merchantId)}/anchetas`),
+  listAnchetas: (merchantId) => request(`${m(merchantId)}/anchetas`).then((list) => (list ?? []).map(withLists)),
 
   // Flujo 5
   listOrders: (merchantId, customerId) => request(`${c(merchantId, customerId)}/orders`),
   createOrder: (merchantId, customerId, body) =>
     request(`${c(merchantId, customerId)}/orders`, { method: 'POST', body }),
+
+  // Pago en Mercado Pago: responde { url } y el front lleva al customer allá.
+  checkout: (merchantId, customerId, orderId) =>
+    request(`${c(merchantId, customerId)}/orders/${encodeURIComponent(orderId)}/checkout`, { method: 'POST' }),
+}
+
+// Go manda null en una lista vacía (p. ej. las anchetas creadas antes de las ocasiones), y un
+// valor por defecto al desestructurar solo cubre undefined: aquí toda lista llega como arreglo.
+function withLists(a) {
+  return { ...a, items: a.items ?? [], images: a.images ?? [], occasions: a.occasions ?? [] }
 }
