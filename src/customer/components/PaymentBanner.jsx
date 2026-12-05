@@ -61,7 +61,12 @@ export default function PaymentBanner({ result, order, confirming, busy, onPay, 
   )
 }
 
-const CONFETTI_COLORS = ['#e8611a', '#e3a336', '#f4b6a0', '#2f7a4f', '#c24e0e', '#fbd38d']
+const CONFETTI_COLORS = [
+  'var(--color-rose)',
+  'var(--color-gold)',
+  'var(--color-beige)',
+  'var(--color-coffee)',
+]
 
 // Confeti de CSS: cada pieza lleva su posición, giro, color y retraso en variables.
 function Confetti() {

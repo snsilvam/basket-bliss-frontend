@@ -6,12 +6,6 @@ import { customerApi } from './api'
 import AcceptInvitation from './pages/AcceptInvitation'
 import Shop from './pages/Shop'
 import { ShopSkeleton } from './components/Feedback'
-// Fuentes de la Tienda, servidas desde el propio sitio. Van en el chunk del customer: el panel
-// del merchant no las descarga.
-import '@fontsource-variable/fraunces/opsz.css'
-import '@fontsource-variable/fraunces/opsz-italic.css'
-import '@fontsource-variable/plus-jakarta-sans'
-
 // Área del customer (/c/*). La tienda sale de la sesión (claim merchantId) y el customer es el uid.
 
 export default function CustomerApp() {

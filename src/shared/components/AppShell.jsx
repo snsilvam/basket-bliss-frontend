@@ -11,7 +11,7 @@ export default function AppShell({ area, actions, nav, className, children }) {
       <header className="topbar">
         <Link to="/" className="brand">
           <span className="brand-mark" aria-hidden="true" />
-          Basket Bliss
+          <span>Basket <em>Bliss</em></span>
           {area && <span className="area-tag">{area}</span>}
         </Link>
         <div className="topbar-actions">

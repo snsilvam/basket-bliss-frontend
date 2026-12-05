@@ -239,7 +239,7 @@ export default function Shop({ merchant, customerId }) {
           <div>
             <p className="bb-eyebrow">Nuestra vitrina</p>
             <h2 id="bb-catalog-title" className="bb-section-title">
-              Elige la ancheta perfecta
+              Elige la ancheta <em>perfecta</em>
             </h2>
           </div>
         </header>
