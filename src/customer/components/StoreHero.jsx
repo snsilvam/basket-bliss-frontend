@@ -22,11 +22,7 @@ export default function StoreHero({ merchant, anchetas, onExplore, onOpen }) {
       style={hasCover ? { '--cover': `url("${merchant.coverUrl}")` } : undefined}
       aria-labelledby="bb-store-name"
     >
-      <div className="bb-hero-bg" aria-hidden="true">
-        <span className="bb-blob b1" />
-        <span className="bb-blob b2" />
-        <span className="bb-blob b3" />
-      </div>
+      {hasCover && <div className="bb-hero-bg" aria-hidden="true" />}
 
       <div className="bb-hero-copy">
         <div className="bb-hero-id">
