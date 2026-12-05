@@ -69,7 +69,7 @@ export default function ProductCard({ ancheta, index, isBestSeller, onOpen }) {
             {sold > 0 && <span className="bb-card-sold">{plural(sold, 'vendida', 'vendidas')}</span>}
           </div>
           <span className="bb-card-cta" aria-hidden="true">
-            {soldOut ? <Icon name="clock" size={18} /> : <Icon name="bag" size={18} />}
+            {soldOut ? <Icon name="clock" size={18} /> : <Icon name="arrow-right" size={18} />}
           </span>
         </div>
       </div>
