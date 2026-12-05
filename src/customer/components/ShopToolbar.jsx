@@ -20,7 +20,7 @@ export default function ShopToolbar({ query, onQuery, sort, onSort, occasion, on
         </label>
 
         <label className="bb-sort">
-          <span className="bb-sr">Ordenar por</span>
+          <span className="bb-sort-label">Ordenar por</span>
           <select value={sort} onChange={(e) => onSort(e.target.value)}>
             {SORTS.map((s) => (
               <option key={s.key} value={s.key}>
