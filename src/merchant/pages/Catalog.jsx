@@ -44,6 +44,7 @@ export default function Catalog({ merchantId }) {
             {anchetas.map((a) => (
               <AnchetaCard key={a.id} ancheta={a}>
                 <AnchetaStatus merchantId={merchantId} ancheta={a} onChange={load} />
+                <AnchetaDelete merchantId={merchantId} ancheta={a} onChange={load} />
                 <AnchetaOccasions merchantId={merchantId} ancheta={a} onChange={load} />
                 <AnchetaImages merchantId={merchantId} ancheta={a} onChange={load} />
               </AnchetaCard>
@@ -145,6 +146,25 @@ function AnchetaStatus({ merchantId, ancheta, onChange }) {
     <button type="button" className="ghost" disabled={busy} onClick={change}>{status === 'draft' ? 'Publicar' : 'Pasar a borrador'}</button>
     {error && <p className="error">{error}</p>}
   </div>
+}
+
+function AnchetaDelete({ merchantId, ancheta, onChange }) {
+  const { busy, error, run } = useAction()
+
+  async function remove() {
+    if (!window.confirm(`¿Eliminar la ancheta "${ancheta.name}" y sus fotos?`)) return
+    const deleted = await run(() => merchantApi.deleteAncheta(merchantId, ancheta.id).then(() => true))
+    if (deleted) onChange()
+  }
+
+  return (
+    <div>
+      <button type="button" className="ghost" disabled={busy} onClick={remove}>
+        {busy ? 'Eliminando…' : 'Eliminar ancheta'}
+      </button>
+      {error && <p className="error">{error}</p>}
+    </div>
+  )
 }
 
 const EMPTY_ANCHETA = { name: '', description: '', price: '', occasions: [], items: [{ productId: '', quantity: 1 }] }

@@ -21,6 +21,8 @@ export const merchantApi = {
   deleteProduct: (merchantId, productId) => request(`${m(merchantId)}/products/${encodeURIComponent(productId)}`, { method: 'DELETE' }),
   listAnchetas: (merchantId) => request(`${m(merchantId)}/anchetas`),
   createAncheta: (merchantId, body) => request(`${m(merchantId)}/anchetas`, { method: 'POST', body }),
+  deleteAncheta: (merchantId, anchetaId) =>
+    request(`${m(merchantId)}/anchetas/${encodeURIComponent(anchetaId)}`, { method: 'DELETE' }),
   updateAncheta: (merchantId, anchetaId, body) =>
     request(`${m(merchantId)}/anchetas/${encodeURIComponent(anchetaId)}`, { method: 'PATCH', body }),
   addAnchetaImage: (merchantId, anchetaId, file) => {
