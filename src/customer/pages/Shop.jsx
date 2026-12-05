@@ -7,6 +7,7 @@ import { useAction } from '../../shared/hooks/useAction'
 import { OCCASIONS } from '../../shared/lib/occasions'
 import Icon from '../components/Icon'
 import StoreHero from '../components/StoreHero'
+import ShopOccasions from '../components/ShopOccasions'
 import ShopToolbar from '../components/ShopToolbar'
 import ProductCard from '../components/ProductCard'
 import ProductSheet from '../components/ProductSheet'
@@ -50,6 +51,7 @@ export default function Shop({ merchant, customerId }) {
   const { busy: paying, error: payError, run: runPay } = useAction()
   const [searchParams, setSearchParams] = useSearchParams()
   const catalogRef = useRef(null)
+  const catalogTitleRef = useRef(null)
   const deferredQuery = useDeferredValue(query)
 
   const pago = searchParams.get('pago')
@@ -165,6 +167,13 @@ export default function Shop({ merchant, customerId }) {
     catalogRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' })
   }
 
+  function exploreOccasion(key) {
+    setQuery('')
+    setOccasion(key)
+    catalogTitleRef.current?.focus({ preventScroll: true })
+    explore()
+  }
+
   // Filtrar u ordenar anima las tarjetas a su nuevo lugar (View Transitions), donde exista.
   function animateGrid(update) {
     if (!document.startViewTransition || reducedMotion()) return update()
@@ -234,11 +243,13 @@ export default function Shop({ merchant, customerId }) {
         </div>
       )}
 
+      <ShopOccasions anchetas={all} onSelect={exploreOccasion} />
+
       <section className="bb-catalog" ref={catalogRef} aria-labelledby="bb-catalog-title">
         <header className="bb-section-head">
           <div>
             <p className="bb-eyebrow">Nuestra vitrina</p>
-            <h2 id="bb-catalog-title" className="bb-section-title">
+            <h2 id="bb-catalog-title" ref={catalogTitleRef} tabIndex={-1} className="bb-section-title">
               Elige la ancheta <em>perfecta</em>
             </h2>
           </div>

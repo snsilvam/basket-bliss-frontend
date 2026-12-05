@@ -764,6 +764,66 @@
 
   /* ───────────────────────── Vitrina ───────────────────────── */
 
+  .bb-occasions {
+    margin-top: clamp(40px, 6vw, 72px);
+    text-align: center;
+  }
+
+  .bb-occasions-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(12px, 2vw, 24px);
+    max-width: 840px;
+    margin: 24px auto 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bb-occasions-grid > li {
+    flex: 1 1 140px;
+    max-width: 260px;
+    min-width: 0;
+  }
+
+  .bb-occasion-link {
+    display: block;
+    width: 100%;
+    border-radius: var(--image-arch);
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .bb-occasion-media {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    background: var(--brand-soft);
+    color: var(--brand-ink);
+  }
+
+  .bb-occasion-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .bb-occasion-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--cream-deep);
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .bb-occasion-link:is(:hover, :focus-visible) .bb-occasion-label {
+    background: var(--brand);
+    color: var(--cream);
+  }
+
   .bb-catalog {
     margin-top: clamp(40px, 6vw, 72px);
     scroll-margin-top: 12px;
